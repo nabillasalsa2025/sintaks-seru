@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sintaks Seru! — Tes Menulis</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sintaks Seru! — Tes Menulis v2.2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f9fc;color:#123854;font:16px system-ui,sans-serif;line-height:1.6}header{background:white;border-bottom:1px solid #d4e2ed;padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo{font-weight:850;font-size:22px;color:#003b60}.logo b{color:#009e91}main{max-width:1000px;margin:24px auto;padding:0 16px}section,.card{background:white;border:1px solid #d4e2ed;border-radius:14px;padding:20px;margin:14px 0}h1,h2,h3{line-height:1.3;color:#003b60;margin:0 0 12px}label{font-weight:650;display:block;margin:12px 0 4px}input,textarea,select{display:block;width:100%;font:inherit;border:1px solid #afc6d8;border-radius:8px;padding:10px;background:white;color:#173b54}textarea{resize:vertical}button,.link{font:inherit;font-weight:700;border:1px solid #b4cedc;border-radius:9px;background:#fff;color:#003b60;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block;margin:5px 5px 5px 0}button.primary{background:#008c80;color:white;border-color:#008c80}button:disabled{opacity:.5;cursor:not-allowed}.muted{font-size:14px;color:#536b80}.status{padding:12px 15px;background:#e7f4f1;border-left:4px solid #009e91;border-radius:8px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.error{background:#fff0ed;border-color:#c2362c;color:#9b251b}.warn{background:#fff8e7;border-color:#c48b15;color:#74520a}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}.hidden{display:none!important}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid #d4e2ed;vertical-align:top}.scroll{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#f5f8fb;padding:12px;border-radius:8px}.timer{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}#login{max-width:550px;margin:30px auto}.rubric label{margin-top:8px}.rubric select{max-width:240px}@media(max-width:600px){section,.card{padding:15px}header{padding:12px}main{margin:12px auto}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-</head><body><header><div class="logo">Sintaks <b>Seru!</b> <span class="muted"> | Tes Keterampilan Menulis</span></div><div><span id="who"></span> <button id="logout" class="hidden">Keluar</button></div></header>
+</head><body><header><div class="logo">Sintaks <b>Seru!</b> <span class="muted"> | Tes Keterampilan Menulis v2.2</span></div><div><span id="who"></span> <button id="logout" class="hidden">Keluar</button></div></header>
 <main><div id="global" class="status">Menghubungkan ke Firebase…</div>
-<section id="login"><h1>Masuk ke tes menulis</h1><p>Gunakan kode peserta dan password yang sama dengan website pembelajaran. Jika belum memiliki akun, daftar dengan kode dari guru.</p>
+<section id="login"><h1>Masuk ke tes menulis</h1><p>Masukkan kode peserta dari guru dan password. Jika kode sudah terdaftar, gunakan password yang sama dengan website pembelajaran. Jika kode baru, akun dibuat otomatis ketika kamu menekan tombol di bawah.</p>
 <form id="loginForm"><label for="role">Peran</label><select id="role"><option value="student">Siswa</option><option value="teacher">Guru</option></select>
-<label id="idLabel" for="identity">Kode peserta</label><input id="identity" autocomplete="username" required maxlength="120" placeholder="vii-01">
+<label id="idLabel" for="identity">Kode peserta</label><input id="identity" autocomplete="username" required maxlength="120" placeholder="Ketik kode dari guru">
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
-<button class="primary" type="submit" id="signin">Masuk</button><button type="button" id="register">Daftar akun siswa</button></form>
+<p class="muted" id="loginHelp">Password akun baru minimal 8 karakter. Ingat password untuk pembelajaran dan posttest.</p><button class="primary" type="submit" id="signin">Masuk / buat akun otomatis</button></form>
 <p class="muted">Jangan gunakan nama lengkap, email pribadi, atau password akun sekolah sebagai kode peserta.</p></section>
 <div id="student" class="hidden">
 <section><h1 id="studentTitle">Tes keterampilan menulis</h1><div id="sessionState" class="status">Memeriksa jadwal…</div><div class="row"><button id="refreshStudent">Periksa jadwal / jawaban</button><a class="link" href="uji-coba.html">Ke website pembelajaran</a></div><p id="history" class="muted"></p></section>
@@ -22,9 +22,11 @@
 <label for="writing">Tulisan</label><textarea id="writing" rows="12" maxlength="20000" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Tulis jawabanmu di sini..."></textarea><div id="count" class="muted"></div>
 <div id="saveState" class="status" role="status" aria-live="polite">Belum ada perubahan.</div><div class="row"><button id="saveDraft">Simpan draf</button><button id="submitFinal" class="primary">Kirim jawaban final</button><button id="backup">Unduh cadangan jawaban</button></div>
 <p class="muted">Draf disimpan otomatis ketika ada perubahan. Kirim jawaban final sebelum waktu habis; draf saja tidak dihitung sebagai tes yang selesai. Setelah dikirim, jawaban tidak bisa diubah. Jika gagal, unduh cadangan dan laporkan kepada guru.</p></section></div>
-<div id="teacher" class="hidden"><section><h1>Pengaturan tes — Guru</h1><p>Gunakan daftar kode peserta yang sudah dibagikan. Pastikan siswa siap sebelum membuka sesi. Waktu dihitung 20 menit sejak sesi dibuka, bukan sejak tiap siswa masuk.</p><label for="roster">Kode peserta yang diizinkan (pisahkan dengan spasi, koma, atau baris baru)</label><textarea id="roster" rows="3" placeholder="uji-01"></textarea><p class="muted">Untuk pengujian gunakan kode fiktif. Jangan masukkan nama asli. Kode bukan bukti identitas; awasi pembagian akun.</p><div class="row"><button id="openPre" class="primary">Buka pretest (20 menit)</button><button id="openPost" class="primary">Buka posttest (20 menit)</button><button id="closeSession">Tutup sesi</button></div><div id="teacherState" class="status"></div><p class="muted">Pembukaan ulang dapat memperpanjang waktu untuk peserta yang belum mengirim. Catat jika terjadi; jawaban yang telah dikirim tetap terkunci.</p></section>
-<section><h2>Hasil tes</h2><div class="row"><button id="reloadResults">Muat ulang hasil</button><button id="csv">Ekspor CSV berpasangan</button><button id="json">Ekspor JSON lengkap</button></div><p id="summary" class="muted"></p><div class="scroll"><table><thead><tr><th>Kode</th><th>Pretest</th><th>Posttest</th><th>Selisih</th><th>Aksi</th></tr></thead><tbody id="results"></tbody></table></div></section>
-<section id="grading" class="hidden"><h2 id="gradingTitle"></h2><p id="gradeInfo" class="muted"></p><h3>Catatan/rencana</h3><pre id="gradePlan"></pre><h3>Tulisan</h3><pre id="gradeText"></pre><div id="gradeForm" class="rubric hidden"><h3>Rubrik analitik (rancangan penelitian)</h3><p class="muted">Pilih skor setiap aspek berdasarkan rubrik yang telah ditelaah. Skor 1–4; bobot 25, 25, 20, 20, 10 persen.</p><div id="gradeInputs"></div><p id="totalScore"></p><label for="gradeNote">Catatan penilai</label><textarea id="gradeNote" rows="3" maxlength="4000"></textarea><button class="primary" id="saveGrade">Simpan penilaian</button></div><button id="closeGrade">Tutup hasil</button></section></div>
+<div id="teacher" class="hidden"><section><h1>Pengaturan tes — Guru</h1><p>Gunakan daftar kode peserta yang sudah dibagikan. Pastikan siswa siap sebelum membuka sesi. Waktu dihitung 20 menit sejak sesi dibuka, bukan sejak tiap siswa masuk.</p><label for="roster">Kode peserta yang diizinkan (pisahkan dengan spasi, koma, atau baris baru)</label><textarea id="roster" rows="4" placeholder="Ketik atau tempel kode peserta. Contoh: uji-01"></textarea>
+<div class="row"><div><label for="prefix">Awalan kode</label><input id="prefix" value="vii" maxlength="32"></div><div><label for="number">Jumlah peserta</label><input id="number" type="number" min="1" max="200" value="35"></div><button id="generate">Buat daftar kode otomatis</button></div><p class="muted">Generator mengisi daftar di atas, bukan membuat akun atau membuka sesi. Gunakan nomor absen dan awalan kelas yang unik.</p><p class="muted">Untuk pengujian gunakan kode fiktif. Jangan masukkan nama asli. Kode bukan bukti identitas; awasi pembagian akun.</p><div class="row"><button id="openPre" class="primary">Buka pretest (20 menit)</button><button id="openPost" class="primary">Buka posttest (20 menit)</button><button id="closeSession">Tutup sesi</button></div><div id="teacherState" class="status"></div><p class="muted">Pembukaan ulang dapat memperpanjang waktu untuk peserta yang belum mengirim. Catat jika terjadi; jawaban yang telah dikirim tetap terkunci.</p></section>
+<section><h2>Hasil tes</h2><div class="row"><button id="reloadResults">Muat ulang hasil</button><button id="xlsx" class="primary">Unduh Excel (.xlsx)</button><button id="docPre">Unduh Word pretest</button><button id="docPost">Unduh Word posttest</button><button id="csv">CSV cadangan</button><button id="json">Ekspor JSON lengkap</button><button id="showArchives">Lihat arsip reset</button></div><p id="summary" class="status"></p><p class="muted">Muat ulang hasil untuk melihat pembaruan. Seluruh kode dari daftar sesi dan hasil sebelumnya ditampilkan. Unduhan Excel dapat diisi dan dihitung tanpa internet; nilai offline tidak otomatis kembali ke website.</p><div class="scroll"><table><thead><tr><th>Kode</th><th>Pretest</th><th>Posttest</th><th>Selisih</th><th>Aksi</th></tr></thead><tbody id="results"></tbody></table></div></section>
+<section id="archives" class="hidden"><h2>Arsip hasil yang direset</h2><p class="muted">Arsip tidak masuk dalam rekap nilai aktif. Simpan riwayat dan alasan reset sebagai dokumentasi penelitian.</p><div class="row"><button id="reloadArchives">Muat ulang arsip</button><button id="downloadArchives">Unduh arsip JSON</button><button id="closeArchives">Tutup arsip</button></div><div id="archiveStatus" class="status"></div><div class="scroll"><table><thead><tr><th>Kode</th><th>Tes</th><th>Status lama</th><th>Waktu reset (WIB)</th><th>Alasan</th><th>Aksi</th></tr></thead><tbody id="archiveRows"></tbody></table></div><div id="archiveDetail" class="hidden"><h3 id="archiveTitle"></h3><pre id="archiveText"></pre><button id="closeArchiveDetail">Tutup rincian</button></div></section>
+<section id="grading" class="hidden"><h2 id="gradingTitle"></h2><p id="gradeInfo" class="muted"></p><h3>Catatan/rencana</h3><pre id="gradePlan"></pre><h3>Tulisan</h3><pre id="gradeText"></pre><div id="gradeForm" class="rubric hidden"><h3>Rubrik analitik (rancangan penelitian)</h3><p class="muted">Pilih skor setiap aspek berdasarkan rubrik yang telah ditelaah. Skor 1–4; bobot 25, 25, 20, 20, 10 persen.</p><div id="gradeInputs"></div><p id="totalScore"></p><label for="gradeNote">Catatan penilai</label><textarea id="gradeNote" rows="3" maxlength="4000"></textarea><button class="primary" id="saveGrade">Simpan penilaian</button></div><button id="resetTest" style="color:#a12828;border-color:#daaaaa">Arsipkan &amp; reset tes ini</button><button id="closeGrade">Tutup hasil</button></section></div>
 </main>
 <script>
 'use strict';
@@ -34,41 +36,92 @@ const prompts={pre:["Membuat Pembatas Buku dari Kertas","Temanmu ingin membuat p
 const rub=[["isi","Isi",25],["struktur","Struktur",25],["keterpaduan","Keterpaduan",20],["bahasa","Bahasa",20],["mekanik","Mekanik",10]];
 const $=id=>document.getElementById(id), show=(id,b)=>$(id).classList.toggle("hidden",!b), label=p=>p==="pre"?"Pretest":"Posttest";
 function msg(id,text,kind=""){const e=$(id);e.textContent=text;e.className="status"+(kind?" "+kind:"");}
-function err(e){return ({'permission-denied':'Akses ditolak. Periksa Rules, kode peserta, jadwal, dan akun guru.','auth/invalid-credential':'Kode/email atau password tidak tepat.','auth/email-already-in-use':'Kode sudah terdaftar. Gunakan Masuk.','auth/too-many-requests':'Terlalu banyak percobaan. Hubungi guru.','auth/network-request-failed':'Koneksi internet bermasalah.','unavailable':'Database tidak dapat dijangkau.'})[e?.code]||("Operasi gagal: "+(e?.message||e?.code||"coba kembali"))}
-let auth,db,user=null,code="",session=null,phase=null,records={},dirty=false,writingBusy=false,submitted=false,listener=null,teacherRows={},teacherScores={},selected=null,authBusy=false,refreshBusy=false,savePromise=null,latestEdit=0,controlBusy=false;
+function err(e){return ({'permission-denied':'Akses ditolak. Periksa Rules, kode peserta, jadwal, dan akun guru.','auth/invalid-credential':'Kode/email atau password tidak tepat.','auth/email-already-in-use':'Kode sudah terdaftar. Gunakan password akun sebelumnya.','auth/wrong-password':'Password tidak sesuai. Gunakan password akun sebelumnya.','auth/too-many-requests':'Terlalu banyak percobaan. Hubungi guru.','auth/network-request-failed':'Koneksi internet bermasalah.','unavailable':'Database tidak dapat dijangkau.'})[e?.code]||("Operasi gagal: "+(e?.message||e?.code||"coba kembali"))}
+let auth,db,user=null,code="",session=null,phase=null,records={},dirty=false,writingBusy=false,submitted=false,listener=null,teacherRows={},teacherScores={},selected=null,authBusy=false,refreshBusy=false,savePromise=null,latestEdit=0,controlBusy=false,resetBusy=false,archiveRows=[];
 const ctrl=()=>db.collection("writingControl").doc("session"), resp=(p,u)=>db.collection("writingTests").doc(p).collection("responses").doc(u), scoreDoc=(p,u)=>db.collection("writingScores").doc(p).collection("responses").doc(u), serverTime=()=>firebase.firestore.FieldValue.serverTimestamp();
 const normalize=s=>s.trim().toLowerCase(), valid=s=>/^[a-z0-9][a-z0-9_-]{2,39}$/.test(s);
 const deadline=()=>session?.openedAt?.toMillis?.()+1200000;
 const active=()=>["pre","post"].includes(session?.phase)&&Number.isFinite(deadline())&&Date.now()<deadline();
 function stopListen(){if(listener){listener();listener=null;}}
-function updateRole(){const t=$("role").value==="teacher";$("idLabel").textContent=t?"Email guru":"Kode peserta";$("identity").type=t?"email":"text";$("identity").placeholder=t?"Email guru terdaftar":"vii-01";show("register",!t);}
+function updateRole(){const t=$("role").value==="teacher";$("idLabel").textContent=t?"Email guru":"Kode peserta";$("identity").type=t?"email":"text";$("identity").placeholder=t?"Email guru terdaftar":"vii-01";$("signin").textContent=t?"Masuk sebagai guru":"Masuk / buat akun otomatis";$("loginHelp").textContent=t?"Gunakan akun guru Firebase yang sudah dibuat.":"Password akun baru minimal 8 karakter. Ingat password untuk pembelajaran dan posttest.";$("identity").placeholder=t?"Email guru terdaftar":"Ketik kode dari guru";}
 $("role").onchange=updateRole;
-async function startLogin(register=false){
- if(authBusy)return;authBusy=true;$("signin").disabled=true;$("register").disabled=true;
+async function startLogin(){
+ if(authBusy)return;authBusy=true;$("signin").disabled=true;msg("global","Memeriksa akun…");
  try{if(!auth)throw Error("Firebase belum siap.");const teacher=$("role").value==="teacher",id=$("identity").value.trim(),pw=$("password").value;
- if(teacher&&register)throw Error("Akun guru dibuat melalui Firebase.");
+ if(!id||!pw)throw Error("Ketik kode/email dan password terlebih dahulu.");
  if(!teacher&&!valid(normalize(id)))throw Error("Gunakan kode peserta 3–40 karakter (huruf kecil, angka, - atau _).");
- if(register&&pw.length<8)throw Error("Password minimal 8 karakter.");
  const email=teacher?id:normalize(id)+suffix;
- const credential=register?await auth.createUserWithEmailAndPassword(email,pw):await auth.signInWithEmailAndPassword(email,pw);
+ let credential;
+ try{credential=await auth.signInWithEmailAndPassword(email,pw);}
+ catch(e){
+   if(teacher||!["auth/invalid-credential","auth/invalid-login-credentials","auth/user-not-found"].includes(e.code))throw e;
+   if(pw.length<8)throw Error("Untuk akun baru, password minimal 8 karakter. Jika sudah punya akun, gunakan password yang benar.");
+   try{credential=await auth.createUserWithEmailAndPassword(email,pw);}
+   catch(registerError){if(registerError.code==="auth/email-already-in-use")throw Error("Kode ini sudah terdaftar. Password tidak sesuai. Gunakan password akun sebelumnya atau hubungi guru.");throw registerError;}
+ }
  user=credential.user;
  if((user.uid===TEACHER)!==teacher){await auth.signOut();user=null;throw Error("Peran akun tidak sesuai.");}
  $("password").value="";code=teacher?"":normalize(id);show("login",false);show("logout",true);$("who").textContent=teacher?"Guru":code;show("teacher",teacher);show("student",!teacher);msg("global","Terhubung ke Firebase.");
  if(teacher){await teacherLoad();}else{await studentLoad();listenControl();}
- }catch(e){msg("global",err(e),"error");}finally{authBusy=false;$("signin").disabled=false;$("register").disabled=false;}
+ }catch(e){msg("global",err(e),"error");}finally{authBusy=false;$("signin").disabled=false;}
 }
-$("loginForm").onsubmit=e=>{e.preventDefault();startLogin(false)};$("register").onclick=()=>startLogin(true);
+$("loginForm").onsubmit=e=>{e.preventDefault();startLogin()};
 $("logout").onclick=async()=>{if(writingBusy){alert("Penyimpanan sedang berlangsung.");return;}if(dirty&&!confirm("Ada perubahan belum tersimpan. Keluar sekarang?"))return;stopListen();await auth.signOut();location.reload();};
 function getRecord(s){return s.exists?s.data():null;}
-async function studentLoad(){
- if(refreshBusy||!user)return;refreshBusy=true;
- try{if(dirty){await persist(false);if(dirty){msg("global","Perubahan belum tersimpan. Unduh cadangan sebelum memuat ulang.","warn");return;}}
- const snaps=await Promise.all([ctrl().get({source:"server"}),resp("pre",user.uid).get({source:"server"}),resp("post",user.uid).get({source:"server"})]);
- session=getRecord(snaps[0]);records={pre:getRecord(snaps[1]),post:getRecord(snaps[2])};
- setExam();msg("global","Terhubung ke Firebase.");
- }catch(e){msg("global",err(e),"error");}finally{refreshBusy=false;}
+let sessionChangedWithDraft=false, verifiedSession=null, refreshQueued=false, refreshFailed=false;
+const sessionKey=s=>`${s?.phase||""}:${s?.openedAt?.seconds||0}:${s?.openedAt?.nanoseconds||0}`;
+function updateHistory(){
+ $("history").textContent=["pre","post"].map(p=>label(p)+": "+(records[p]?.submitted?"sudah dikirim":records[p]?"draf tersimpan":"belum mengerjakan")).join(" • ");
 }
-function listenControl(){stopListen();listener=ctrl().onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const next=getRecord(s);const oldPhase=session?.phase;session=next;if(dirty||writingBusy){updateClock();if(oldPhase!==next?.phase)msg("saveState","Sesi berubah. Unduh cadangan jika jawaban belum terkirim.","warn");}else{setExam();}},e=>msg("global",err(e),"error"));}
+async function studentLoad(manual=false){
+ if(!user||user.uid===TEACHER)return;
+ if(refreshBusy){refreshQueued=true;return;}
+ if(writingBusy){
+   if(manual)msg("global","Penyimpanan masih berlangsung. Coba periksa kembali setelah selesai.","warn");
+   else refreshQueued=true;
+   return;
+ }
+ if(dirty){
+   if(!manual){sessionChangedWithDraft=true;updateClock();msg("saveState","Sesi berubah. Unduh cadangan jika diperlukan, lalu tekan Periksa jadwal / jawaban.","warn");return;}
+   if(!confirm("Ada tulisan lokal yang belum tersimpan. Unduh cadangan terlebih dahulu jika diperlukan. Buang perubahan lokal dan baca ulang jawaban dari Firebase?"))return;
+   dirty=false;
+ }
+ refreshBusy=true;refreshFailed=false;verifiedSession=null;updateClock();
+ try{
+   const uid=user.uid;
+   // Read the control document before and after the answers. A new session
+   // during the read invalidates the results; retry rather than unlock stale state.
+   let ready=false;
+   for(let i=0;i<4;i++){
+     const first=getRecord(await ctrl().get({source:"server"}));
+     const snaps=await Promise.all([resp("pre",uid).get({source:"server"}),resp("post",uid).get({source:"server"})]);
+     if(snaps.some(x=>x.metadata?.hasPendingWrites||x.metadata?.fromCache))throw Error("Jawaban belum terverifikasi di server. Periksa koneksi.");
+     const last=getRecord(await ctrl().get({source:"server"}));
+     if(sessionKey(first)!==sessionKey(last))continue;
+     if(user?.uid!==uid)return;
+     session=last;records={pre:getRecord(snaps[0]),post:getRecord(snaps[1])};
+     verifiedSession=sessionKey(last);sessionChangedWithDraft=false;ready=true;break;
+   }
+   if(!ready)throw Error("Jadwal sedang berubah. Tekan Periksa jadwal / jawaban.");
+   // Clear the previous exam view even if the newly verified session is closed.
+   phase=null;submitted=false;$("plan").value="";$("writing").value="";show("exam",false);
+   updateHistory();setExam();msg("global","✓ Status jawaban diperiksa langsung dari Firebase.");
+ }catch(e){refreshFailed=true;verifiedSession=null;msg("global",err(e)+" Tekan Periksa jadwal / jawaban untuk mencoba lagi.","error");}
+ finally{
+   refreshBusy=false;updateClock();
+   if(refreshQueued){refreshQueued=false;if(!dirty&&!writingBusy)queueMicrotask(()=>studentLoad(false));}
+ }
+}
+function listenControl(){stopListen();listener=ctrl().onSnapshot({includeMetadataChanges:true},snap=>{
+ if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+ const next=getRecord(snap),changed=sessionKey(next)!==sessionKey(session);
+ session=next;
+ if(changed||verifiedSession!==sessionKey(next)){
+   verifiedSession=null;updateClock();
+   if(dirty||writingBusy){sessionChangedWithDraft=true;refreshQueued=writingBusy;msg("saveState","Sesi berubah. Unduh cadangan jika diperlukan, lalu tekan Periksa jadwal / jawaban.","warn");return;}
+   studentLoad(false);
+ }else if(!dirty&&!writingBusy&&!refreshBusy){setExam();}else updateClock();
+},e=>{verifiedSession=null;refreshFailed=true;updateClock();msg("global",err(e),"error");});}
 function setExam(){
  if(dirty||writingBusy)return;
  $("history").textContent=["pre","post"].map(p=>label(p)+": "+(records[p]?.submitted?"sudah dikirim":records[p]?"draf tersimpan":"belum mengerjakan")).join(" • ");
@@ -77,10 +130,10 @@ function setExam(){
  msg("sessionState",active()?"Kode ini belum diizinkan untuk sesi tes. Hubungi guru.":"Belum ada sesi tes aktif. Tunggu instruksi guru.", "warn");return;}
  phase=session.phase;const data=records[phase];submitted=!!data?.submitted;
  $("phaseLabel").textContent=label(phase);$("topic").textContent=prompts[phase][0];$("stimulus").textContent=prompts[phase][1];$("plan").value=data?.plan||"";$("writing").value=data?.text||"";
- show("exam",true);msg("sessionState",label(phase)+" dibuka oleh guru.");msg("saveState",submitted?"✓ Jawaban final sudah tersimpan online dan terkunci.":data?"✓ Draf tersimpan online.":"Mulai menulis; kirim sebelum waktu habis.");dirty=false;updateCount();updateClock();
+ show("exam",true);msg("sessionState",label(phase)+" dibuka oleh guru.");msg("saveState",submitted?"✓ Jawaban final masih tercatat di Firebase dan terkunci. Jika guru baru mereset tes, tekan Periksa jadwal / jawaban; jika tetap terkunci, hubungi guru.":data?"✓ Draf tersimpan online.":"Mulai menulis; kirim sebelum waktu habis.");dirty=false;updateCount();updateClock();
 }
 function updateCount(){$("count").textContent=($("writing").value.trim().match(/\S+/g)||[]).length+" kata";}
-function editable(){return user&&user.uid!==TEACHER&&phase===session?.phase&&active()&&session?.codes?.includes(code)&&!submitted;}
+function editable(){return !sessionChangedWithDraft&&!refreshBusy&&!refreshFailed&&verifiedSession===sessionKey(session)&&user&&user.uid!==TEACHER&&phase===session?.phase&&active()&&session?.codes?.includes(code)&&!submitted;}
 function updateClock(){
  if(!phase)return;const ms=Math.max(0,(deadline()||0)-Date.now());$("timer").textContent=phase===session?.phase&&active()?`${String(Math.floor(ms/60000)).padStart(2,"0")}:${String(Math.floor(ms/1000)%60).padStart(2,"0")}`:"Sesi ditutup";
  const ed=!!editable();$("plan").readOnly=!ed;$("writing").readOnly=!ed;$("saveDraft").disabled=!ed||writingBusy;$("submitFinal").disabled=!ed||writingBusy;
@@ -93,16 +146,22 @@ async function persist(final){
  if(final&&!$("writing").value.trim()){alert("Tulisan masih kosong.");return;}
  if(!final&&!dirty)return;
  if(final&&!confirm("Kirim jawaban final? Setelah dikirim, jawaban tidak bisa diubah."))return;
- const savePhase=phase, savedEdit=latestEdit, data={code,plan:$("plan").value,text:$("writing").value,submitted:final,updatedAt:serverTime()};
+ const savePhase=phase, saveSession=verifiedSession, saveUid=user.uid, savedEdit=latestEdit, data={code,plan:$("plan").value,text:$("writing").value,submitted:final,updatedAt:serverTime()};
  writingBusy=true;updateClock();msg("saveState","Mengirim ke Firebase…","warn");
  if(final){$("plan").readOnly=true;$("writing").readOnly=true;}
  savePromise=(async()=>{
- try{await resp(savePhase,user.uid).set(data);records[savePhase]={...data,updatedAt:null};if(savedEdit===latestEdit)dirty=false;if(final){submitted=true;dirty=false;msg("saveState","✓ Jawaban final tersimpan online dan terkunci.");$("history").textContent=["pre","post"].map(p=>label(p)+": "+(records[p]?.submitted?"sudah dikirim":records[p]?"draf tersimpan":"belum mengerjakan")).join(" • ");}else msg("saveState",dirty?"Draf sebelumnya tersimpan; ada perubahan baru.":"✓ Draf tersimpan online.",dirty?"warn":"");
+ try{await db.runTransaction(async tx=>{
+ const current=getRecord(await tx.get(ctrl()));
+ const old=await tx.get(resp(savePhase,saveUid));
+ if(sessionKey(current)!==saveSession||current?.phase!==savePhase||!current?.codes?.includes(code))throw Error("Sesi telah berubah. Periksa ulang jadwal.");
+ if(old.exists&&old.data().submitted)throw Error("Jawaban final masih tercatat di Firebase. Periksa ulang jadwal atau hubungi guru.");
+ tx.set(resp(savePhase,saveUid),data);
+ });records[savePhase]={...data,updatedAt:null};if(savedEdit===latestEdit)dirty=false;if(final){submitted=true;dirty=false;msg("saveState","✓ Jawaban final tersimpan online dan terkunci.");$("history").textContent=["pre","post"].map(p=>label(p)+": "+(records[p]?.submitted?"sudah dikirim":records[p]?"draf tersimpan":"belum mengerjakan")).join(" • ");}else msg("saveState",dirty?"Draf sebelumnya tersimpan; ada perubahan baru.":"✓ Draf tersimpan online.",dirty?"warn":"");
  }catch(e){dirty=true;msg("saveState",err(e)+" Unduh cadangan jika perlu.","error");}
- finally{writingBusy=false;savePromise=null;updateClock();}
+ finally{writingBusy=false;savePromise=null;updateClock();if(refreshQueued&&!dirty){refreshQueued=false;queueMicrotask(()=>studentLoad(false));}}
  })();return savePromise;
 }
-$("refreshStudent").onclick=studentLoad;$("saveDraft").onclick=()=>persist(false);$("submitFinal").onclick=()=>persist(true);
+$("refreshStudent").onclick=()=>studentLoad(true);$("saveDraft").onclick=()=>persist(false);$("submitFinal").onclick=()=>persist(true);
 function download(name,body,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([body],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $("backup").onclick=()=>download(`cadangan-${code}-${phase||"tes"}.json`,JSON.stringify({code,phase,plan:$("plan").value,text:$("writing").value,submitted,downloadedAt:new Date().toISOString()},null,2),"application/json");
 window.addEventListener("beforeunload",e=>{if(dirty||writingBusy){e.preventDefault();e.returnValue="";}});
@@ -110,39 +169,203 @@ setInterval(updateClock,1000);setInterval(()=>{if(dirty&&editable()&&!writingBus
 async function teacherLoad(){try{session=getRecord(await ctrl().get({source:"server"}));$("roster").value=(session?.codes||[]).join("\n");renderTeacherState();await loadResults();}catch(e){msg("teacherState",err(e),"error");}}
 function renderTeacherState(){let txt=session?.phase==="closed"||!session?"Sesi ditutup.":`${label(session.phase)} ${active()?"dibuka hingga "+new Date(deadline()).toLocaleTimeString("id-ID"):"telah berakhir"}.`;msg("teacherState",txt+" • "+(session?.codes?.length||0)+" kode terdaftar.");}
 async function control(p){
- if(controlBusy)return;const codes=[...new Set($("roster").value.split(/[\s,;]+/).map(normalize).filter(Boolean))];
+ if(controlBusy||resetBusy)return;const codes=[...new Set($("roster").value.split(/[\s,;]+/).map(normalize).filter(Boolean))];
  if(p!=="closed"&&(!codes.length||codes.length>200||codes.some(x=>!valid(x))))return alert("Isi 1–200 kode valid yang sudah dibagikan kepada siswa.");
  if(!confirm(p==="closed"?"Tutup sesi sekarang?":"Buka "+label(p)+" selama 20 menit? Pastikan peserta siap. Jika sesi pernah dibuka, pembukaan ulang dapat memperpanjang waktu."))return;
  controlBusy=true;
- try{await ctrl().set({phase:p,codes:p==="closed"?(session?.codes||[]):codes,openedAt:serverTime()});session=getRecord(await ctrl().get({source:"server"}));renderTeacherState();}
+ try{await ctrl().set({phase:p,codes:p==="closed"?(session?.codes||[]):codes,openedAt:serverTime()});session=getRecord(await ctrl().get({source:"server"}));renderTeacherState();renderResults();}
  catch(e){msg("teacherState",err(e),"error");}finally{controlBusy=false;}
 }
 $("openPre").onclick=()=>control("pre");$("openPost").onclick=()=>control("post");$("closeSession").onclick=()=>control("closed");
 function mark(g){if(!g)return null;return rub.reduce((v,[k,,w])=>v+g[k]*w/4,0);}
-function scoreText(d,g){return !d?"—":!d.submitted?"Draf (belum dikirim)":g?"Final · "+mark(g):"Final · belum dinilai";}
+function scoreText(d,g){return !d?"Belum ada jawaban":!d.submitted?"Draf (belum dikirim)":g?"Terkumpul · "+mark(g):"Terkumpul · belum dinilai";}
 async function loadResults(){
  try{const all=await Promise.all(["pre","post"].flatMap(p=>[db.collection("writingTests").doc(p).collection("responses").get({source:"server"}),db.collection("writingScores").doc(p).collection("responses").get({source:"server"})]));
  teacherRows={};teacherScores={};
  ["pre","post"].forEach((p,i)=>{all[2*i].forEach(s=>{(teacherRows[s.id]??={})[p]=s.data();});all[2*i+1].forEach(s=>{(teacherScores[s.id]??={})[p]=s.data();});});
- renderResults();msg("global","✓ Hasil tes dimuat dari Firebase.");}catch(e){msg("global",err(e),"error");}
+ renderResults();msg("global","✓ Hasil tes dimuat dari Firebase.");return true;}catch(e){msg("global",err(e),"error");return false;}
 }
 function entries(){return Object.entries(teacherRows).sort((a,b)=>(a[1].pre?.code||a[1].post?.code||"").localeCompare(b[1].pre?.code||b[1].post?.code||""));}
+function rosterCodes(){return [...new Set($("roster").value.split(/[\s,;]+/).map(normalize).filter(valid))];}
+function allEntries(){
+ const e=entries();const seen=new Set(e.map(([,r])=>r.pre?.code||r.post?.code));
+ for(const c of new Set([...(session?.codes||[]),...rosterCodes()]))if(!seen.has(c)){e.push(["",{code:c}]);seen.add(c);}
+ return e.sort((a,b)=>entryCode(a[1]).localeCompare(entryCode(b[1]),"id",{numeric:true}));
+}
+function entryCode(r){return r.pre?.code||r.post?.code||r.code||"";}
+function phaseStatus(r){return r?.submitted?"Terkumpul":r?"Draf tersimpan":"Belum ada jawaban";}
+$("generate").onclick=()=>{
+ const prefix=normalize($("prefix").value), n=Number($("number").value);
+ if(!/^[a-z0-9][a-z0-9_-]{0,31}$/.test(prefix)||!Number.isInteger(n)||n<1||n>200)return alert("Isi awalan kode yang valid dan jumlah 1–200.");
+ if($("roster").value.trim()&&!confirm("Ganti isi kotak daftar kode? Data jawaban lama tidak dihapus."))return;
+ $("roster").value=Array.from({length:n},(_,i)=>prefix+"-"+String(i+1).padStart(2,"0")).join("\n");renderResults();
+};
+$("roster").addEventListener("input",renderResults);
 function renderResults(){const tbody=$("results");tbody.replaceChildren();let paired=0;
- for(const [uid,r] of entries()){const s=teacherScores[uid]||{},tr=document.createElement("tr"),a=mark(s.pre),b=mark(s.post);if(a!==null&&b!==null)paired++;
- for(const text of [r.pre?.code||r.post?.code,scoreText(r.pre,s.pre),scoreText(r.post,s.post),a!==null&&b!==null?String(b-a):"—"]){const td=document.createElement("td");td.textContent=text;tr.append(td);}
- const cell=document.createElement("td");for(const p of ["pre","post"]){if(!r[p])continue;const button=document.createElement("button");button.textContent="Buka "+label(p);button.onclick=()=>openGrade(uid,p);cell.append(button);}tr.append(cell);tbody.append(tr);
- }$("summary").textContent=`${entries().length} akun dengan jawaban/draf • ${paired} pasangan nilai lengkap. Pisahkan akun uji dari analisis.`;
+ const list=allEntries();for(const [uid,r] of list){const s=teacherScores[uid]||{},tr=document.createElement("tr"),a=r.pre?.submitted?mark(s.pre):null,b=r.post?.submitted?mark(s.post):null;if(a!==null&&b!==null)paired++;
+ for(const text of [entryCode(r),scoreText(r.pre,s.pre),scoreText(r.post,s.post),a!==null&&b!==null?String(b-a):"—"]){const td=document.createElement("td");td.textContent=text;tr.append(td);}
+ const cell=document.createElement("td");for(const p of ["pre","post"]){if(!r[p])continue;const button=document.createElement("button");button.textContent="Buka "+label(p);button.onclick=()=>openGrade(uid,p);cell.append(button);const reset=document.createElement("button");reset.textContent="Reset "+label(p);reset.style.color="#a12828";reset.onclick=()=>archiveReset(uid,p);cell.append(reset);}tr.append(cell);tbody.append(tr);
+ }const summaryFor=p=>{const done=list.filter(([,r])=>r[p]?.submitted).length, draft=list.filter(([,r])=>r[p]&&!r[p].submitted).length;return label(p)+": "+done+" terkumpul • "+draft+" draf • "+(list.length-done-draft)+" belum ada jawaban";};
+ $("summary").textContent=`${list.length} kode dipantau • ${paired} pasangan nilai lengkap\n${summaryFor("pre")}\n${summaryFor("post")}\nPisahkan akun uji dari analisis.`;
 }
 function openGrade(uid,p){selected={uid,p};const r=teacherRows[uid][p],g=teacherScores[uid]?.[p];$("gradingTitle").textContent=r.code+" — "+label(p);$("gradeInfo").textContent=r.submitted?"Jawaban final terkunci.":"Draf belum dikirim; tidak dinilai sebagai hasil tes final.";$("gradePlan").textContent=r.plan||"—";$("gradeText").textContent=r.text||"—";show("gradeForm",r.submitted);show("grading",true);$("gradeNote").value=g?.catatan||"";$("gradeInputs").replaceChildren();
  for(const [k,name,w] of rub){const lab=document.createElement("label");lab.textContent=`${name} (${w}%)`;const sel=document.createElement("select");sel.id="grade_"+k;sel.append(new Option("Pilih skor",""));for(let i=1;i<=4;i++)sel.append(new Option(String(i),String(i)));sel.value=g?.[k]??"";sel.onchange=previewGrade;lab.append(sel);$("gradeInputs").append(lab);}previewGrade();$("grading").scrollIntoView({behavior:"smooth"});
 }
 function currentGrade(){const g={};for(const [k] of rub){const v=Number($("grade_"+k)?.value);if(!Number.isInteger(v)||v<1||v>4)return null;g[k]=v;}return g;}
 function previewGrade(){const g=currentGrade();$("totalScore").textContent=g?"Nilai akhir: "+mark(g):"Pilih kelima skor.";}
-$("saveGrade").onclick=async()=>{const g=currentGrade();if(!g||!selected)return alert("Lengkapi semua skor.");const {uid,p}=selected;
+$("saveGrade").onclick=async()=>{const g=currentGrade();if(resetBusy)return alert("Reset sedang berlangsung.");if(!g||!selected)return alert("Lengkapi semua skor.");const {uid,p}=selected;
  try{await scoreDoc(p,uid).set({...g,catatan:$("gradeNote").value,updatedAt:serverTime()});(teacherScores[uid]??={})[p]={...g,catatan:$("gradeNote").value};renderResults();msg("global","✓ Penilaian tersimpan online.");}catch(e){msg("global",err(e),"error");}};
 $("closeGrade").onclick=()=>{selected=null;show("grading",false);};$("reloadResults").onclick=loadResults;
 function csvCell(v){let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
-$("csv").onclick=()=>{const rows=[["Kode","Status_Pre","Pretest",...rub.map(x=>"Pre_"+x[0]),"Status_Post","Posttest",...rub.map(x=>"Post_"+x[0]),"Selisih"]];for(const [uid,r] of entries()){const s=teacherScores[uid]||{},a=mark(s.pre),b=mark(s.post);rows.push([r.pre?.code||r.post?.code,r.pre?.submitted?"final":r.pre?"draf":"belum",a,...rub.map(x=>s.pre?.[x[0]]),r.post?.submitted?"final":r.post?"draf":"belum",b,...rub.map(x=>s.post?.[x[0]]),a!==null&&b!==null?b-a:""]);}download("tes-menulis-berpasangan.csv","\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");};
-$("json").onclick=()=>download("tes-menulis-lengkap.json",JSON.stringify({exportedAt:new Date().toISOString(),responses:teacherRows,scores:teacherScores},null,2),"application/json");
-(async()=>{try{firebase.initializeApp(config);auth=firebase.auth();db=firebase.firestore();await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);msg("global","Siap masuk. Gunakan akun penelitian.");}catch(e){msg("global",err(e),"error");$("signin").disabled=true;$("register").disabled=true;}})();
+$("csv").onclick=()=>{const rows=[["Kode","Status_Pre","Pretest",...rub.map(x=>"Pre_"+x[0]),"Status_Post","Posttest",...rub.map(x=>"Post_"+x[0]),"Selisih"]];for(const [uid,r] of allEntries()){const s=teacherScores[uid]||{},a=mark(s.pre),b=mark(s.post);rows.push([entryCode(r),r.pre?.submitted?"final":r.pre?"draf":"belum",a,...rub.map(x=>s.pre?.[x[0]]),r.post?.submitted?"final":r.post?"draf":"belum",b,...rub.map(x=>s.post?.[x[0]]),a!==null&&b!==null?b-a:""]);}download("tes-menulis-berpasangan.csv","\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");};
+$("json").onclick=async()=>{try{if(!await loadResults())return;const archives=await readArchives();download("tes-menulis-lengkap.json",JSON.stringify({exportedAt:new Date().toISOString(),session,responses:teacherRows,scores:teacherScores,archives},null,2),"application/json");}catch(e){msg("global",err(e),"error");}};
+
+function dateText(t){try{return t?.toDate?.().toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})||"";}catch(e){return "";}}
+function archiveCollection(p){return db.collection("writingArchives").doc(p).collection("attempts");}
+function resetPointerRef(p,u){return db.collection("writingReset").doc(p).collection("responses").doc(u);}
+async function archiveReset(uid,p){
+ if(resetBusy||controlBusy||!user||user.uid!==TEACHER)return;
+ if(session?.phase!=="closed"){alert("Tutup sesi tes terlebih dahulu. Pastikan tidak ada siswa yang masih mengerjakan.");return;}
+ const row=teacherRows[uid]?.[p];if(!row)return alert("Tidak ada hasil yang dapat direset. Muat ulang hasil.");
+ const reason=(prompt("Alasan reset "+label(p)+" "+row.code+" (misalnya gangguan internet atau akun uji). Jangan reset karena nilai rendah.")||"").trim();
+ if(reason.length<5||reason.length>1000)return alert("Isi alasan 5–1000 karakter.");
+ if(!confirm("Arsipkan dan reset "+label(p)+" milik "+row.code+"? Jawaban dan nilai lama dipindahkan dari rekap aktif. Siswa harus keluar lalu masuk kembali dan mengerjakan pada sesi baru."))return;
+ resetBusy=true;const a=archiveCollection(p).doc();
+ try{
+ await db.runTransaction(async tx=>{
+ const control=await tx.get(ctrl()),answer=await tx.get(resp(p,uid)),score=await tx.get(scoreDoc(p,uid));
+ if(control.data()?.phase!=="closed")throw Error("Sesi belum ditutup.");
+ if(!answer.exists)throw Error("Hasil sudah tidak tersedia. Muat ulang.");
+ const original=answer.data(),oldScore=score.exists?score.data():null;
+ if(original.code!==row.code||original.updatedAt?.toMillis?.()!==row.updatedAt?.toMillis?.())throw Error("Hasil berubah sejak terakhir dimuat. Muat ulang dan coba lagi.");
+ tx.set(a,{uid,code:original.code,phase:p,reason,response:original,score:oldScore,archivedAt:serverTime(),archivedBy:user.uid});
+ tx.set(resetPointerRef(p,uid),{archiveId:a.id,resetAt:serverTime()});
+ tx.delete(resp(p,uid));if(score.exists)tx.delete(scoreDoc(p,uid));
+ });
+ selected=null;show("grading",false);
+ const [archiveCheck,answerCheck,scoreCheck,pointerCheck]=await Promise.all([a.get({source:"server"}),resp(p,uid).get({source:"server"}),scoreDoc(p,uid).get({source:"server"}),resetPointerRef(p,uid).get({source:"server"})]);
+ if(!archiveCheck.exists||answerCheck.exists||scoreCheck.exists||pointerCheck.data()?.archiveId!==a.id)throw Error("Reset belum terverifikasi. Jangan buka sesi ulang; periksa arsip dan hasil aktif terlebih dahulu.");
+ if(!await loadResults())throw Error("Arsip terverifikasi, tetapi rekap gagal dimuat. Muat ulang hasil sebelum membuka sesi.");
+ msg("global","✓ RESET TERVERIFIKASI: "+label(p)+" "+row.code+". Arsip lama tersimpan, jawaban dan nilai aktif sudah kosong. Buka sesi baru untuk kode tersebut, lalu siswa tekan Periksa jadwal / jawaban.");
+ alert("Reset terverifikasi untuk "+row.code+". Jawaban lama ada di arsip. Buka sesi tes baru agar siswa dapat mengulang.");
+ }catch(e){msg("global",err(e),"error");}finally{resetBusy=false;}
+}
+$("resetTest").onclick=()=>{if(selected)archiveReset(selected.uid,selected.p);};
+async function readArchives(){
+ const snaps=await Promise.all(["pre","post"].map(p=>archiveCollection(p).get({source:"server"})));
+ return snaps.flatMap(s=>s.docs.map(d=>({id:d.id,...d.data()}))).sort((a,b)=>(b.archivedAt?.toMillis?.()||0)-(a.archivedAt?.toMillis?.()||0));
+}
+async function loadArchives(){
+ try{archiveRows=await readArchives();$("archiveRows").replaceChildren();
+ for(const a of archiveRows){const tr=document.createElement("tr");
+ for(const v of [a.code,label(a.phase),a.response?.submitted?"Final":"Draf",dateText(a.archivedAt),a.reason]){const td=document.createElement("td");td.textContent=v;tr.append(td);}
+ const td=document.createElement("td"),b=document.createElement("button");b.textContent="Buka arsip";b.onclick=()=>{$("archiveTitle").textContent=a.code+" — "+label(a.phase);$("archiveText").textContent="Alasan: "+a.reason+"\n\nRencana:\n"+(a.response?.plan||"—")+"\n\nTulisan:\n"+(a.response?.text||"—")+"\n\nNilai lama: "+(a.score?mark(a.score):"Belum dinilai")+"\n"+(a.score?.catatan||"");show("archiveDetail",true);};td.append(b);tr.append(td);$("archiveRows").append(tr);}
+ msg("archiveStatus",archiveRows.length+" arsip ditemukan.");return true;
+ }catch(e){msg("archiveStatus",err(e),"error");return false;}
+}
+$("showArchives").onclick=()=>{show("archives",true);loadArchives();$("archives").scrollIntoView({behavior:"smooth"});};
+$("reloadArchives").onclick=loadArchives;
+$("closeArchives").onclick=()=>show("archives",false);
+$("closeArchiveDetail").onclick=()=>show("archiveDetail",false);
+$("downloadArchives").onclick=async()=>{if(await loadArchives())download("arsip-reset-tes.json",JSON.stringify({exportedAt:new Date().toISOString(),archives:archiveRows},null,2),"application/json");};
+
+// Ekspor Office Open XML tanpa pustaka tambahan. Data tetap di browser guru.
+const XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const enc=new TextEncoder();
+function xml(v){return String(v??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
+const crcTable=Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);return c>>>0;});
+function crc32(b){let c=0xffffffff;for(const x of b)c=crcTable[(c^x)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+function zipOffice(files){
+ const local=[],central=[];let offset=0,centralSize=0;
+ for(const [name,content] of Object.entries(files)){
+  const n=enc.encode(name),d=enc.encode(content),crc=crc32(d);
+  const a=new Uint8Array(30+n.length),v=new DataView(a.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,0x21,true);v.setUint32(14,crc,true);v.setUint32(18,d.length,true);v.setUint32(22,d.length,true);v.setUint16(26,n.length,true);a.set(n,30);
+  const c=new Uint8Array(46+n.length),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint16(14,0x21,true);w.setUint32(16,crc,true);w.setUint32(20,d.length,true);w.setUint32(24,d.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);c.set(n,46);
+  local.push(a,d);central.push(c);offset+=a.length+d.length;centralSize+=c.length;
+ }
+ const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,central.length,true);e.setUint16(10,central.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+ return new Blob([...local,...central,end]);
+}
+const ctNs="http://schemas.openxmlformats.org/package/2006/content-types", relNs="http://schemas.openxmlformats.org/package/2006/relationships", odRel="http://schemas.openxmlformats.org/officeDocument/2006/relationships", ssNs="http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+function packageTypes(overrides){return XML+`<Types xmlns="${ctNs}"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${overrides.map(([part,type])=>`<Override PartName="/${part}" ContentType="${type}"/>`).join("")}</Types>`;}
+function rels(items){return XML+`<Relationships xmlns="${relNs}">${items.map(([id,type,target])=>`<Relationship Id="${id}" Type="${odRel}/${type}" Target="${target}"/>`).join("")}</Relationships>`;}
+function letter(n){let x="";for(n++;n;n=Math.floor((n-1)/26))x=String.fromCharCode(65+(n-1)%26)+x;return x;}
+function cell(v,row,col,style=0){
+ const r=letter(col)+row,s=` s="${style}"`;
+ if(v&&typeof v==="object"&&"f"in v)return `<c r="${r}"${s}><f>${xml(v.f)}</f></c>`;
+ if(typeof v==="number"&&Number.isFinite(v))return `<c r="${r}"${s}><v>${v}</v></c>`;
+ if(v===null||v===undefined||v==="")return `<c r="${r}"${s}/>`;
+ return `<c r="${r}"${s} t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+}
+function worksheet(headers,rows,widths,styleFor,heights=[],validation=false){
+ const last=rows.length+1, lastCol=letter(headers.length-1);
+ const lines=`<row r="1" ht="32" customHeight="1">${headers.map((x,i)=>cell(x,1,i,1)).join("")}</row>`+
+ rows.map((a,i)=>`<row r="${i+2}" ht="${heights[i]||24}" customHeight="1">${a.map((v,j)=>cell(v,i+2,j,styleFor(j,i))).join("")}</row>`).join("");
+ return XML+`<worksheet xmlns="${ssNs}"><dimension ref="A1:${lastCol}${last}"/><sheetViews><sheetView workbookViewId="0"><pane xSplit="2" ySplit="1" topLeftCell="C2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="20"/><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${lines}</sheetData><autoFilter ref="A1:${lastCol}${last}"/>${validation&&rows.length?`<dataValidations count="1"><dataValidation type="whole" operator="between" allowBlank="1" showErrorMessage="1" errorTitle="Skor tidak valid" error="Masukkan bilangan bulat 1–4." sqref="E2:I${last}"><formula1>1</formula1><formula2>4</formula2></dataValidation></dataValidations>`:""}</worksheet>`;
+}
+const styles=XML+`<styleSheet xmlns="${ssNs}"><fonts count="3"><font><sz val="11"/><name val="Calibri"/><color rgb="FF173B54"/></font><font><b/><sz val="11"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font><font><sz val="11"/><name val="Calibri"/><color rgb="FF0066BB"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF003B60"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F5F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+function buildWorkbook(list,scores){
+ const names=["Rekap","Pretest","Posttest","Pedoman"];
+ const files={},rangeEnd=Math.max(2,list.length+1), phaseSheets={};
+ for(const p of ["pre","post"]){
+  const data=list.map(([uid,r],i)=>{const d=r[p],g=scores[uid]?.[p],n=i+2;
+   return [entryCode(r),phaseStatus(d),d?.plan||"",d?.text||"",...rub.map(([k])=>g?.[k]??null),
+    {f:`IF(AND(B${n}="Terkumpul",COUNT(E${n}:I${n})=5,MIN(E${n}:I${n})>=1,MAX(E${n}:I${n})<=4,MOD(E${n},1)=0,MOD(F${n},1)=0,MOD(G${n},1)=0,MOD(H${n},1)=0,MOD(I${n},1)=0),(E${n}*25+F${n}*25+G${n}*20+H${n}*20+I${n}*10)/4,"")`},g?.catatan||""];
+  });
+  const heights=data.map(a=>Math.min(250,Math.max(34,Math.ceil(Math.max(a[2].length/40,a[3].length/74,a[3].split("\n").length)*15)+12)));
+  phaseSheets[p]=worksheet(["Kode","Status","Rencana tulisan","Tulisan siswa",...rub.map(([,n,w])=>`${n} (${w}%)`),"Nilai / 100","Catatan penilai"],data,[16,23,40,72,15,15,17,15,15,16,42],j=>j>=4&&j<=8||j===10?2:j===9?3:0,heights,true);
+ }
+ const lookup=(sheet,col,n)=>`VLOOKUP(A${n},${sheet}!$A$2:$K$${rangeEnd},${col},FALSE)`;
+ const recap=list.map(([,r],i)=>{const n=i+2;return [entryCode(r),{f:`IFERROR(${lookup("Pretest",2,n)},"")`},{f:`IFERROR(IF(${lookup("Pretest",10,n)}="","",${lookup("Pretest",10,n)}),"")`},{f:`IFERROR(${lookup("Posttest",2,n)},"")`},{f:`IFERROR(IF(${lookup("Posttest",10,n)}="","",${lookup("Posttest",10,n)}),"")`},{f:`IF(COUNT(C${n},E${n})=2,E${n}-C${n},"")`}];});
+ files["xl/worksheets/sheet1.xml"]=worksheet(["Kode peserta","Status pretest","Nilai pretest","Status posttest","Nilai posttest","Selisih"],recap,[18,26,18,26,18,15],j=>[2,4,5].includes(j)?3:0);
+ files["xl/worksheets/sheet2.xml"]=phaseSheets.pre;files["xl/worksheets/sheet3.xml"]=phaseSheets.post;
+ files["xl/worksheets/sheet4.xml"]=worksheet(["Bagian","Pedoman"],[
+ ["Penilaian","Isi lima skor 1–4 pada kolom berwarna hijau muda di sheet Pretest dan Posttest. Nilai dan selisih dihitung otomatis di Excel."],
+ ["Status","Nilai hanya dihitung untuk jawaban berstatus Terkumpul dan lima skor yang valid. Draf dan data kosong bukan hasil final."],
+ ["Bobot","Isi 25%; Struktur 25%; Keterpaduan 20%; Bahasa 20%; Mekanik 10%."],
+ ["Rubrik","Gunakan deskriptor rubrik penelitian yang sudah ditelaah ahli."],
+ ["Data penelitian","Pisahkan kode akun uji. Nilai yang diisi di file ini tidak otomatis kembali ke Firebase."],
+ ["Cadangan","Simpan salinan asli dan salinan yang sudah dinilai. Ekspor berikutnya tidak memuat skor yang hanya diisi offline."]
+ ],[24,80],()=>0,[50,50,42,42,42,50]);
+ files["xl/styles.xml"]=styles;
+ files["xl/workbook.xml"]=XML+`<workbook xmlns="${ssNs}" xmlns:r="${odRel}"><bookViews><workbookView/></bookViews><sheets>${names.map((n,i)=>`<sheet name="${n}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`;
+ files["xl/_rels/workbook.xml.rels"]=rels([...names.map((_,i)=>[`rId${i+1}`,"worksheet",`worksheets/sheet${i+1}.xml`]),["rId5","styles","styles.xml"]]);
+ files["_rels/.rels"]=rels([["rId1","officeDocument","xl/workbook.xml"]]);
+ files["[Content_Types].xml"]=packageTypes([["xl/workbook.xml","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"],["xl/styles.xml","application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"],...names.map((_,i)=>[`xl/worksheets/sheet${i+1}.xml`,"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"])]);
+ return zipOffice(files);
+}
+function wordPara(t,bold=false,size=24,breakBefore=false){
+ const run=`<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman"/>${bold?"<w:b/>":""}<w:sz w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xml(t)}</w:t></w:r>`;
+ return `<w:p><w:pPr>${breakBefore?"<w:pageBreakBefore/>":""}<w:spacing w:after="100" w:line="276" w:lineRule="auto"/></w:pPr>${run}</w:p>`;
+}
+function buildWord(list,p,scores){
+ const data=list.filter(([,r])=>r[p]?.submitted);
+ let body=wordPara("SINTAKS SERU! — KUMPULAN TULISAN "+label(p).toUpperCase(),true,28)+wordPara(`Jumlah jawaban final: ${data.length}. Kode uji harus dipisahkan dari analisis.`,false,22);
+ data.forEach(([uid,r],i)=>{
+  const d=r[p],g=scores[uid]?.[p];
+  body+=wordPara(`${i+1}. ${entryCode(r)} — ${label(p)}`,true,28,i>0);
+  body+=wordPara(prompts[p][0],true)+wordPara("Catatan/rencana:",true);
+  for(const line of String(d.plan||"—").split(/\r?\n/))body+=wordPara(line);
+  body+=wordPara("Tulisan final:",true);
+  for(const line of String(d.text||"").split(/\r?\n/))body+=wordPara(line);
+  body+=wordPara("Penilaian (skor 1–4):",true)+wordPara(rub.map(([k,n,w])=>`${n} (${w}%): ${g?.[k]??"____"}`).join("   |   "))+wordPara(`Nilai akhir: ${g?mark(g):"________"}`)+wordPara(`Catatan: ${g?.catatan||"................................................................................................"}`);
+ });
+ const doc=XML+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+ return zipOffice({"[Content_Types].xml":packageTypes([["word/document.xml","application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"]]),"_rels/.rels":rels([["rId1","officeDocument","word/document.xml"]]),"word/document.xml":doc});
+}
+async function exportFresh(kind){
+ if(user?.uid!==TEACHER)return;
+ const buttons=["xlsx","docPre","docPost"];for(const id of buttons)$(id).disabled=true;
+ try{
+  if(!(await loadResults()))throw Error("Gagal mengambil data terbaru. Coba muat ulang sebelum mengunduh.");
+  const list=allEntries();if(!list.length)throw Error("Belum ada kode peserta atau hasil tes.");
+  if(kind==="xlsx")download("Sintaks-Seru-Rekap-Tes-Menulis.xlsx",buildWorkbook(list,teacherScores),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  else{if(!list.some(([,r])=>r[kind]?.submitted))throw Error("Belum ada jawaban final "+label(kind)+".");
+    download("Sintaks-Seru-Tulisan-"+label(kind)+".docx",buildWord(list,kind,teacherScores),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");}
+ }catch(e){msg("global",err(e),"error");}
+ finally{for(const id of buttons)$(id).disabled=false;}
+}
+$("xlsx").onclick=()=>exportFresh("xlsx");$("docPre").onclick=()=>exportFresh("pre");$("docPost").onclick=()=>exportFresh("post");
+
+(async()=>{try{firebase.initializeApp(config);auth=firebase.auth();db=firebase.firestore();await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);msg("global","Siap masuk. Gunakan akun penelitian.");}catch(e){msg("global",err(e),"error");$("signin").disabled=true;}})();
 </script></body></html>
